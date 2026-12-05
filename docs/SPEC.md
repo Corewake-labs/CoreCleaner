@@ -33,6 +33,7 @@ tests/  (unittest, stdlib)
 | `trash --plan F --ids ... [--apply]` | dry-run padrão; reconfere; arquiva repo sujo; Lixeira; manifesto. `--apply` com stdout fora de terminal põe em `warnings` "no proof a person answered"; `CORECLEANER_REQUIRE_TTY_APPLY=1` recusa (exit 2) | sim |
 | `undo --run R` | restaura pelo manifesto (cada linha assinada por HMAC, propósito `manifest`; linha sem assinatura válida é ignorada e listada; só aceita destino dentro da Lixeira DESTE usuário e o mesmo inode/dispositivo registrado) | sim |
 | `report --scan F [--plan F]` | gera `report.html` offline | só estado |
+| `system [--no-network] [--no-apps]` | macOS: configuração do Time Machine (prefs via arquivo ou `defaults export`, destino no mesmo disco físico que outros volumes via `diskutil` + `APFSPhysicalStores`, espaço, idade e histórico, criptografia, intervalo, FileVault, pastas re-baixáveis fora da exclusão), snapshots locais (TM e `os.update`), atualização pendente (`softwareupdate --list`), apps instalados (só lista; `mdls` lido por chave; pasta de suíte; duplicado por bundle id); `findings` com `code`/`severity`; prefs ilegíveis = `tm_not_verified`, nunca "sem destino". Outro SO: `supported:false` | não |
 
 ## Travas obrigatórias (código, não instrução)
 1. Lista negra normalizada (casefold onde FS é insensível, NFC, realpath, 8.3 e `\\?\` no Windows) recusa o protegido e qualquer PAI dele. Inclui `~/corecleaner-archive` (pode ser a única cópia de um repo) e o diretório de estado.

@@ -56,6 +56,8 @@ On a Mac, Time Machine takes a local snapshot of the internal disk before each b
 
 If you want the space right now, run `tmutil deletelocalsnapshots /`. To keep them small, leave the backup drive connected so backups finish, or set Time Machine to back up manually.
 
+Ask it to check how Time Machine is set up and it reads the settings without changing anything. It warns when the backup sits on the same physical disk as other data, when that disk is nearly full and old backups are being deleted, when FileVault is off, and when folders that tools download again are still in the backup. It also lists your apps with their last use, so you can decide what to remove. That date is often wrong, so it never suggests an app on its own.
+
 ![Simulated session: after the cleanup the agent shows where the rest of the disk is, explains the Time Machine local snapshots, and the user deletes them with tmutil](assets/demo-space.svg)
 
 ---
@@ -106,6 +108,8 @@ No Mac, o Time Machine tira uma foto local do disco interno antes de cada backup
 
 Se quiser o espaço na hora, rode `tmutil deletelocalsnapshots /`. Para elas ficarem pequenas, deixe o HD do backup conectado para os backups terminarem, ou mude o Time Machine para backup manual.
 
+Peça para ele conferir como o Time Machine está configurado e ele lê os ajustes sem mudar nada. Ele avisa quando o backup está no mesmo disco físico que outros dados, quando esse disco está quase cheio e os backups antigos estão sendo apagados, quando o FileVault está desligado e quando pastas que as ferramentas baixam de novo continuam no backup. Ele também lista seus apps com o último uso, para você decidir o que remover. Essa data costuma estar errada, por isso ele nunca sugere um app por conta própria.
+
 ![Sessão simulada: depois da limpeza o agente mostra onde está o resto do disco, explica os snapshots locais do Time Machine e o usuário os apaga com tmutil](assets/demo-space.svg)
 
 ---
@@ -155,6 +159,8 @@ O en una sola línea para los dos: `npx skills add corewake-labs/CoreCleaner -a 
 En un Mac, Time Machine toma una instantánea local del disco interno antes de cada copia, incluso cuando la copia va a un disco externo. No hay opción para apagarlo. macOS gestiona esas instantáneas solo: las guarda más o menos un día y las borra en cuanto una app necesita el espacio, y el Finder ya cuenta ese espacio como disponible. Tras un día de muchos cambios pueden ocupar decenas de GB (48 GB en el Mac del autor).
 
 Si quieres el espacio ya, ejecuta `tmutil deletelocalsnapshots /`. Para que se queden pequeñas, deja conectado el disco de la copia para que las copias terminen, o pon Time Machine en copia manual.
+
+Pídele que revise cómo está configurado Time Machine y lee los ajustes sin cambiar nada. Avisa cuando la copia está en el mismo disco físico que otros datos, cuando ese disco está casi lleno y se borran las copias antiguas, cuando FileVault está apagado y cuando carpetas que las herramientas vuelven a descargar siguen en la copia. También lista tus apps con su último uso, para que decidas qué quitar. Esa fecha suele estar mal, así que nunca sugiere una app por su cuenta.
 
 ![Sesión simulada: tras la limpieza el agente muestra dónde está el resto del disco, explica las instantáneas locales de Time Machine y el usuario las borra con tmutil](assets/demo-space.svg)
 

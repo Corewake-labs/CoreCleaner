@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CoreCleaner entry point. One script, one subcommand per step; stdout is always one JSON document.
 
-    python3 corecleaner.py [--pretty] <check|free|bootstrap|scan|inventory|plan|ask|trash|undo|report|repos|migrate-plan|migrate> [...]
+    python3 corecleaner.py [--pretty] <check|free|bootstrap|scan|inventory|plan|ask|trash|undo|report|repos|migrate-plan|migrate|system> [...]
 
 Success: {"ok": true, "cmd": ..., ...module result}. Failure: {"ok": false, "error": {code, name,
 message}} with the same code as the process exit status. Logs go to stderr. Contract: docs/SPEC.md.
@@ -43,6 +43,7 @@ COMMANDS = {
     "repos": "repos",
     "migrate-plan": "migrate",
     "migrate": "migrate",
+    "system": "system_audit",
 }
 
 # Read-only diagnosis that may run as root/admin; everything else refuses (SPEC trava 8).
@@ -52,7 +53,7 @@ WINDOWS_BETA = "Windows support is BETA and untested"
 
 # scan and inventory carry raw file names: stdout gets a sanitized summary, the full JSON is saved (trava 9).
 SUMMARIZED = frozenset({"scan", "inventory"})
-SCRUBBED = frozenset({"check", "undo", "trash", "repos", "migrate-plan", "migrate"})  # OS-supplied names, reasons
+SCRUBBED = frozenset({"check", "undo", "trash", "repos", "migrate-plan", "migrate", "system"})  # OS-supplied names, reasons
 RAW_HELP = "print the full result with raw names (for a person at a terminal, never feed it to an agent)"
 
 
@@ -136,6 +137,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--ids", nargs="+", required=True, metavar="ID", help="space or comma separated")
     p.add_argument("--apply", action="store_true", help="actually copy and move; default is dry-run")
     p.add_argument("--push-owners", default=None, metavar="A,B", help="owners allowed to receive arquivo-* tags: owner (= github.com/owner) or host/owner; none = nothing is pushed")
+
+    p = add("system", "macOS: Time Machine setup, staged OS update, installed apps (list only); read-only")
+    p.add_argument("--no-network", action="store_true", help="skip `softwareupdate --list` (it asks Apple's servers)")
+    p.add_argument("--no-apps", action="store_true", help="skip the app list (sizes every app; the slow part)")
     return parser
 
 

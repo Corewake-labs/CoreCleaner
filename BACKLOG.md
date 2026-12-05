@@ -188,3 +188,7 @@ onde: `corecleaner_lib/ask.py`, `plan.py`
 feito: 2026-10-22
 prova: registro herdado do BACKLOG.md anterior
 onde: `corecleaner_lib/safety.py` 636-665
+- [feito 2026-12-05] `code_sign_clone` somava 312 clones do Chrome = 578 GB num disco de 494 GB e inflava todo total do grupo 3: `bytes` agora é uma cópia, a soma fica em `evidence.apparent_upper_bound` · `corecleaner_lib/inventory.py` `_detect_J` · #correcao
+- [feito 2026-12-05] Subcomando `system` (só leitura): configuração do Time Machine (destino no mesmo disco físico, espaço, histórico, intervalo, criptografia, FileVault, re-baixável no backup), snapshots `os.update`, atualização pendente, apps (só lista, `mdls` por chave, pasta de suíte, duplicado por bundle id) · `corecleaner_lib/system_audit.py` · #funcionalidade
+- [adiado] "dependência viva" conta transcrição do agente (`~/.claude/projects/**/tool-results/*.txt`, `file-history`) que só CITA o caminho: 5 node_modules foram para o grupo 2 por um log de sessão; tratar citação em histórico de agente como fraca · `corecleaner_lib/inventory.py` (`_apply_refs`) · #correcao
+- [adiado] `system`: nenhum teste de ponta a ponta contra `defaults export` real nem contra `diskutil` real; só runner roteirizado e uma execução manual no Mac do dono (2026-12-05) · `tests/test_system_audit.py` · #correcao
