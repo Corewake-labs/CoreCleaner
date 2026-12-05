@@ -165,8 +165,12 @@ class CodeSignCloneCeiling(InvCase):
         cands, _ = self.collect(scripted=self.scripted())
         c = self.one(cands, "os.code_sign_clone", x)
         ev = c["evidence"]
-        self.assertEqual(ev["apparent_upper_bound"], {"bytes": c["bytes"], "clones": 3})
+        self.assertEqual(ev["apparent_upper_bound"]["clones"], 3)
         self.assertGreater(ev["apparent_upper_bound"]["bytes"], 3 * 8192)
+        # `bytes` is one copy, not the sum: 312 clones once summed to 578 GB on a 494 GB disk
+        self.assertGreaterEqual(c["bytes"], 8192)
+        self.assertLess(c["bytes"], ev["apparent_upper_bound"]["bytes"])
+        self.assertLessEqual(c["bytes"] * 3, ev["apparent_upper_bound"]["bytes"] + 3 * 4096)
         self.assertEqual(ev["action"], "reboot frees these")
         self.assertEqual((c["action"], ev["recommend"], ev["gain_unknown"]), ("list_only", "reboot", True))
         self.assertIn("3 clone(s)", ev["reason"])
@@ -175,7 +179,8 @@ class CodeSignCloneCeiling(InvCase):
     def test_one_clone_is_counted_as_one(self):
         x = self.make(["code_sign_clone.ONLY"])
         cands, _ = self.collect(scripted=self.scripted())
-        self.assertEqual(self.one(cands, "os.code_sign_clone", x)["evidence"]["apparent_upper_bound"]["clones"], 1)
+        c = self.one(cands, "os.code_sign_clone", x)
+        self.assertEqual(c["evidence"]["apparent_upper_bound"], {"bytes": c["bytes"], "clones": 1})
 
 
 if __name__ == "__main__":

@@ -1632,9 +1632,13 @@ def _detect_J(ctx: Ctx, out: List[dict]) -> None:
                                  reason="app signature copy left by a Chromium/Electron app; %d clone(s), the size is a "
                                         "ceiling (APFS clones share blocks), the real gain is unknown" % clones)
                     if cand is not None:
-                        # Every clone is counted whole although they share blocks: `bytes` is the sum of the
-                        # apparent sizes, never an amount that a cleanup would free.
+                        # Every clone is counted whole although they share blocks with each other and with the
+                        # installed app: the sum grows with uptime (312 clones = 578 GB on a 494 GB disk, 2026-12-05)
+                        # and would swamp every total. `bytes` is one copy; the sum stays as evidence only.
                         cand["evidence"]["apparent_upper_bound"] = {"bytes": cand["bytes"], "clones": clones}
+                        one = next((c.path for c in _entries(e.path) if _is_real_dir(c)), None)
+                        if clones > 1 and one is not None:
+                            cand["bytes"] = measure(one).bytes
                     _add(out, cand)
         rc, text = ctx.run(["tmutil", "listlocalsnapshots", "/"], None, 30.0, None)
         for date in dict.fromkeys(_SNAP_RE.findall(text if rc == 0 else "")):
