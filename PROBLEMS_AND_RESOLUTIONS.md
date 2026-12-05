@@ -67,3 +67,9 @@ Pitfall log. One entry per problem met while building or dogfooding CoreCleaner:
 - Symptom: one "Run failed" email per push, README pushes included; macOS, Linux and Windows x Python 3.9 and 3.13.
 - Causes (CI was never green): Windows (beta) fails about 140 tests; Linux showed 2 product bugs, `check` creating the state dir from the case probe (`platform_info._state_dir_probe` called `state_dir()`) and `undo` accepting a reused ext4 inode number; the rest were tests tied to the author's Mac (fake Trash at `~/.Trash`, `rg` assumed, git's `maintenance.lock` vanishing mid-walk).
 - Fix: 2 jobs (macOS 3.13, Linux 3.9) only when `skills/`, `tests/` or the workflow change; Windows by hand. Probe uses `state_dir_path()`; `undo` also compares mtime_ns off macOS; tests set `GIT_CONFIG_COUNT` (maintenance.auto false, gc.auto 0). Run 39883496192: both jobs green.
+
+## 2026-12-05 Linux job red: no Python 3.9 on ubuntu-latest
+
+- Symptom: `actions/setup-python` fails "version '3.9' ... not found for Ubuntu 26.04"; macOS job green; no test ran on Linux.
+- Cause: `ubuntu-latest` moved to 26.04; actions/python-versions ships 3.9 only up to 24.04 (manifest checked 2026-12-05).
+- Fix: pin the 3.9 job to `ubuntu-24.04` (keeps the 3.9 floor that SKILL.md promises). When 24.04 retires: raise the floor, never drop the Linux job.
