@@ -5,7 +5,7 @@
 
 **RESULTADO ATIVO:** Agora você consegue: achar o espaço em disco que agentes de código deixam para trás e limpar só o que você aprovar, com tudo indo para a Lixeira.
 
-**ESTADO:** parado · último commit em 2026-10-22 (docs: pitfall log for the CI noise) · 0 arquivos alterados sem commit
+**ESTADO:** parado · 9 cards da auditoria do mestre 2026-12-06 registrados (IT-032 a IT-040, todos backlog, nenhum corrigido) · próximo: promover IT-032 e IT-033 (severidade alta) a `pronto`
 
 ## Rules
 
@@ -39,6 +39,85 @@ tag herdada: #antes-do-lancamento
 ### IT-009 [adiado] Windows verde: o job `windows-beta` roda só à mão e falha em ~140 testes · #antes-do-lancamento
 motivo: beta, nunca rodado em Windows real
 onde: `.github/workflows/ci.yml`
+
+### IT-032 [backlog] Migrate: não publicar segredo nem pular hook no push das tags · #correcao
+severidade: alta
+Objetivo: `migrate --apply` segura a branch cujo diff traz nome protegido (.env, *.pem, *.key) e não usa `--no-verify`.
+evidência: `skills/corecleaner/scripts/corecleaner_lib/migrate.py:462-464, 568` (push `--no-verify` das tags `arquivo-<date>/<branch>` roda antes da cópia, linha 578; sem checar remoto público nem nomes protegidos; guardas atuais em 434-451)
+correção mínima: tirar `--no-verify`; antes de cada push listar `git diff --name-only <merge-base>..<sha>` e segurar a branch se algum caminho casar com `safety.protected_component`
+Verify:
+- [ ] V1 `rg -n "no-verify" skills/corecleaner/scripts/corecleaner_lib/migrate.py` retorna 0 linhas
+- [ ] V2 `python3 -m unittest tests.test_migrate -v` passa com um teste novo "branch with .env is held"
+Origem: auditoria do mestre 2026-12-06 (corecleaner--risco.md)
+
+### IT-033 [backlog] Windows: `--apply` e checagem de processo vivo não podem falhar aberto · #antes-do-lancamento
+severidade: alta (risco: alta no item 1; saúde: alta)
+Objetivo: no Windows, `trash --apply` e `migrate --apply` saem com exit 2 a menos que `CORECLEANER_WINDOWS_BETA=1`, e `_live_reason` responde "cannot verify running processes; treated as live" em vez de None.
+evidência: `skills/corecleaner/scripts/corecleaner_lib/trash.py:949-950` (retorna None no Windows; só o teste de mtime de 1 h protege; em macOS/Linux falha fechado em 960-961); `skills/corecleaner/scripts/corecleaner.py:151-153` e `corecleaner_lib/common.py:109` (só aviso, sem recusa); ver IT-009 (job Windows nunca rodou, `gh run list -e workflow_dispatch` = 0)
+correção mínima: recusa em `common.apply_guard` sem o opt-in; `_live_reason` falha fechado no Windows
+Verify:
+- [ ] V1 `python3 -m unittest discover -s tests -t . -k windows_beta` exit 0 e pelo menos 1 teste rodou
+- [ ] V2 `python3 -m unittest tests.test_trash -v` passa com um teste novo que faz patch de `os_kind` para `windows` e espera motivo não None
+Origem: auditoria do mestre 2026-12-06 (corecleaner--risco.md, corecleaner--saude.md)
+
+### IT-034 [backlog] `--apply` fora de terminal recusa por padrão · #correcao
+severidade: média
+Objetivo: `trash --apply` e `migrate --apply` sem TTY saem com exit 2, a não ser que `CORECLEANER_ALLOW_APPLY=1` esteja setado.
+evidência: `skills/corecleaner/scripts/corecleaner_lib/common.py:113-119` (hoje só aviso; recusa exige `CORECLEANER_REQUIRE_TTY_APPLY=1`); só uma regra de prompt segura (`skills/corecleaner/SKILL.md:25`); continua IT-022
+Verify:
+- [ ] V1 `python3 skills/corecleaner/scripts/corecleaner.py trash --plan X --ids c000000 --apply </dev/null | cat` sai com exit 2
+Origem: auditoria do mestre 2026-12-06 (corecleaner--risco.md)
+
+### IT-035 [backlog] `git stash list` que falha não pode virar "0 stashes" · #correcao
+severidade: média
+Objetivo: rc != 0 em `git stash list` marca o repo como em risco (grupo 2, `archive_then_trash`) e registra "unverified".
+evidência: `skills/corecleaner/scripts/corecleaner_lib/inventory.py:598` (contradiz o docstring "Fails closed" em :563); `corecleaner_lib/plan.py:477-486`; `archive.py:357-359` recontagem na hora de mover limita o efeito a oferta errada
+correção mínima: `else 1` mais `ctx.note_unverified("git stash")` quando rc != 0
+Verify:
+- [ ] V1 `python3 -m unittest discover -s tests -t . -k stash_failure` exit 0 e pelo menos 1 teste rodou
+Origem: auditoria do mestre 2026-12-06 (corecleaner--saude.md)
+
+### IT-036 [backlog] Instalação por tag de release, não pela ponta da main · #correcao
+severidade: média
+Objetivo: o README instala `--branch vX.Y.Z` e cada release só sai com o CI verde.
+evidência: `README.md:28, 33` (`git clone` e `npx skills add` sem tag); `.github/workflows/ci.yml:7-9` (CI só roda depois do push na `main`); proteção de branch não verificada
+Verify:
+- [ ] V1 `rg -n "git clone|npx skills add" README.md` mostra uma tag em cada linha de instalação
+Origem: auditoria do mestre 2026-12-06 (corecleaner--risco.md)
+
+### IT-037 [backlog] Plano de migrate com validade · #correcao
+severidade: baixa
+Objetivo: `migrate --apply` com um plano mais velho que `MAX_AGE_HOURS` sai com exit 42, como o `trash`.
+evidência: `skills/corecleaner/scripts/corecleaner_lib/migrate.py:267-297, 658-675` (sem validade); `corecleaner_lib/trash.py:1293-1295` (trash expira em 12 h)
+correção mínima: chamar `plan_mod.stale_reason("plan", plan["created"])` em `_run_migrate` quando `apply`
+Verify:
+- [ ] V1 `rg -n "stale_reason" skills/corecleaner/scripts/corecleaner_lib/migrate.py` retorna pelo menos 1 linha
+- [ ] V2 `python3 -m unittest tests.test_migrate -v` passa
+Origem: auditoria do mestre 2026-12-06 (corecleaner--risco.md)
+
+### IT-038 [backlog] REFERENCE.md não pode dizer que Windows roda no CI · #limpeza
+severidade: média
+Objetivo: `docs/REFERENCE.md:55` descreve o job Windows como manual e nunca rodado (ou cita o run que rodou).
+evidência: `docs/REFERENCE.md:55` ("and in CI") contra `.github/workflows/ci.yml:39` (`if: github.event_name == 'workflow_dispatch'`); 0 runs; relacionado a IT-009
+Verify:
+- [ ] V1 `rg -c "and in CI" docs/REFERENCE.md` não imprime nada (exit 1)
+Origem: auditoria do mestre 2026-12-06 (corecleaner--saude.md)
+
+### IT-039 [backlog] Atualizar a linha ESTADO do BACKLOG · #limpeza
+severidade: baixa
+Objetivo: ESTADO cita o último commit real e o que vem a seguir.
+evidência: `BACKLOG.md:8` dizia "último commit em 2026-10-22" com 5 commits depois (6c8cd9f..05e9691, 2026-12-05)
+Verify:
+- [ ] V1 `rg -o "último commit em [0-9-]{10}" BACKLOG.md` é igual a `git log -1 --format=%ad --date=short`
+Origem: auditoria do mestre 2026-12-06 (corecleaner--saude.md)
+
+### IT-040 [backlog] Cards feito com prova citável e itens sem id dentro da Fila · #limpeza
+severidade: baixa
+Objetivo: todo `feito` tem SHA ou comando+exit; as 4 linhas sem id ganham IT-NNN e as 2 adiadas vão para a Fila.
+evidência: `BACKLOG.md:16` (regra) contra 27 cards com `prova: registro herdado` (ex.: `BACKLOG.md:47`); linhas sem id no fim do arquivo (2 `[feito 2026-12-05]`, 2 `[adiado]`)
+Verify:
+- [ ] V1 `rg -c "prova: registro herdado|^- \[(feito|adiado)" BACKLOG.md` não imprime nada (exit 1)
+Origem: auditoria do mestre 2026-12-06 (corecleaner--saude.md)
 
 ## Arquivo
 
