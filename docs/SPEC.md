@@ -16,7 +16,7 @@ README.md  LICENSE  NOTICE  .github/workflows/ci.yml
 skills/corecleaner/SKILL.md
 skills/corecleaner/scripts/corecleaner.py          entrada única (subcomandos)
 skills/corecleaner/scripts/corecleaner_lib/*.py    módulos
-skills/corecleaner/references/never-touch.txt  pins.tsv  categorias.md
+skills/corecleaner/references/never-touch.txt  pins.tsv  categorias.md  macos.md  moving-repos.md
 tests/  (unittest, stdlib)
 ```
 
